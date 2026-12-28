@@ -177,14 +177,14 @@ function render(){
  const warn=stored?'':'<div class="card out">Браузер не зберігає дані. Після закриття записи зникнуть.</div>';
  let h='';
  const all=counted();
- $('bal').innerHTML='<div><span class="muted">Накопичувальний баланс</span><b>'+money(S.start+sum(all,'in')-sum(all,'out'))+'</b></div>'+(view==='home'?'<button class="plus" data-a="choose">+ Додати операцію</button>':'');
+ $('bal').innerHTML='<div><span class="muted">Накопичувальний баланс</span><b>'+money(S.start+sum(all,'in')-sum(all,'out'))+'</b></div>';
  if(EXT[view]){h=EXT[view]()}
  else if(view==='home'){
   const c=counted(),p=c.filter(inPeriod),i=sum(p,'in'),o=sum(p,'out');
   h='<div class="two"><button class="out" data-a="list" data-t="out">Витрата ›</button><button class="in" data-a="list" data-t="in">Прихід ›</button></div>'
   +periodTabs()
   +'<div class="card"><div class="row"><span>Прихід</span><b class="in">'+money(i)+'</b></div><div class="row"><span>Витрати</span><b class="out">'+money(o)+'</b></div><div class="row"><span>Різниця</span><b>'+money(i-o)+'</b></div></div>'
-  +'<div class="card"><button class="full" data-a="chart">'+(chart?'Сховати графік':'Показати графік')+'</button>'+(chart?graph(p):'')+'</div>';
+  +'<div class="card"><button class="full" data-a="chart">'+(chart?'Сховати графік':'Показати графік')+'</button>'+(chart?graph(p):'')+'</div><div class="bottom"><button class="full primary" data-a="choose">+ Додати операцію</button></div>';
  }else if(view==='in'||view==='out'){
   const l=sorted(live().filter(o=>o.type===view&&inPeriod(o)));
   h='<button class="full" data-a="go" data-t="home">‹ На головну</button><div class="two">'+[['out','Витрати'],['in','Прихід']].map(([k,n])=>'<button class="'+(k===view?'sw on '+k:'sw '+k)+'" data-a="list" data-t="'+k+'" aria-pressed="'+(k===view)+'">'+n+'</button>').join('')+'</div>'+periodTabs()
