@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Мій магазин</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Мій магазин">
+<meta name="claude:search" content="Облік надходжень і витрат магазину з телефона. Баланс, підсумки за періоди, графік, історія операцій, кошик і резервна копія. Мобільний застосунок українською, суми в гривнях.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f2f5f6;--card:#fff;--text:#15252b;--muted:#63757c;--line:#dbe3e6;--accent:#0b7a75;--in:#13803d;--out:#c0352b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1719;--card:#182427;--text:#e8f0f2;--muted:#93a6ac;--line:#2a3a3f;--accent:#2bb3a9;--in:#4cc77a;--out:#ff7b6e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1719;--card:#182427;--text:#e8f0f2;--muted:#93a6ac;--line:#2a3a3f;--accent:#2bb3a9;--in:#4cc77a;--out:#ff7b6e;color-scheme:dark}
+*{box-sizing:border-box}
+@supports (font:-apple-system-body){html{font:-apple-system-body}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;cursor:pointer}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:520px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px 0;position:sticky;top:0;background:var(--bg);z-index:2}
+.hrow{display:flex;align-items:center;gap:12px;padding-bottom:10px}
+#bal{margin-bottom:10px}
+header h1{font-size:19px;margin:0}
+main{max-width:520px;margin:0 auto;padding:0 16px 40px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
+.bal{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bal b{display:block;font-size:30px;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:13px}
+.plus,.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.two button{padding:16px;font-weight:600}
+.in{color:var(--in)}.out{color:var(--out)}
+.tabs{display:flex;gap:4px;margin-bottom:12px}
+.tabs button{flex:1;padding:8px 2px;font-size:13px}
+.tabs button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-variant-numeric:tabular-nums}
+.op{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;margin-bottom:6px}
+.full{width:100%;margin-bottom:8px}
+label{display:block;margin:0 0 10px;font-size:13px;color:var(--muted)}
+label>input,label>select,label>textarea{margin-top:4px;font-size:16px;color:var(--text)}
+#veil{position:fixed;inset:0;background:#0008;z-index:5;overflow:auto;padding:16px}
+#veil[hidden]{display:none}
+#box{max-width:480px;margin:0 auto;background:var(--bg);border-radius:18px;padding:16px}
+#box h2{margin:0 0 12px;font-size:19px}
+.pie{width:min(220px,70%);aspect-ratio:1;border-radius:50%;margin:12px auto}.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.thumb{padding:6px;min-width:0}.thumb img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.thumb span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow{display:flex;gap:6px;align-items:stretch}.srow .op{flex:1}
+.grip{display:flex;align-items:center;padding:0 12px;margin-bottom:6px;font-size:22px;color:var(--muted);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.drag .op{border-color:var(--accent)}
+.thumb.picked{border:3px solid var(--accent);background:var(--line)}
+.big{width:100%;border-radius:10px;margin-bottom:10px}
+a{color:var(--accent)}
+.gap{margin-bottom:10px}h3{font-size:14px;margin:12px 0 6px;color:var(--muted)}summary{cursor:pointer;margin-bottom:8px}
+.check input{width:auto;margin-right:6px}
+.bar{display:block;width:100%;margin-bottom:6px;text-align:left}
+table{width:100%;border-collapse:collapse;margin-bottom:12px}td,th{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}td+td,th+th{text-align:right}
+.link{border:0;background:none;padding:2px 0;color:var(--accent);text-align:left}.link.row{display:flex;width:100%}
+.sw.on.in{background:var(--in);border-color:var(--in);color:var(--card)}
+.sw.on.out{background:var(--out);border-color:var(--out);color:var(--card)}
+.bottom{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);z-index:3}
+.bottom button{display:block;max-width:488px;margin:0 auto;padding:16px;font-weight:600}
+main:has(.bottom){padding-bottom:110px}
+</style>
+<header><div id="bal" class="card bal"></div><div class="hrow"><button id="menu" aria-label="Меню">☰</button><h1 id="title">Мій магазин</h1></div></header>
+<main id="main"></main>
+<div id="veil" hidden><div id="box"></div></div>
+<script src="lib/jszip.min.js"></script>
+<script>
+const KEY='mii-mahazyn-v1', EXT={};
+let BUY='Закупівля товару';
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const fresh=()=>({version:1,supInfo:{},arch:{in:[],out:[]},delPhotos:[],reports:[],buyName:'Закупівля товару',lastBackup:'',ops:[],inCats:['Виручка магазину'],outCats:[BUY,'Доставка','Оренда','Комунальні послуги','Зарплата','Податки','Господарські потреби','Ремонт','Інше'],suppliers:[],start:0,startDate:today(),theme:'auto',lastSup:'',lastCat:''});
+let S=fresh(), stored=true;
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){stored=false}
+S.supInfo=S.supInfo||{};
+const expired=o=>o.deleted&&Date.now()-o.deleted>=30*864e5;
+const gone=[...S.ops.filter(expired).flatMap(o=>o.photos||[]),...(S.delPhotos||[]).filter(p=>Date.now()-p.at>=30*864e5).map(p=>p.id)];
+S.delPhotos=(S.delPhotos||[]).filter(p=>!gone.includes(p.id));
+S.ops=S.ops.filter(o=>!expired(o));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));stored=true}catch(e){stored=false}}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=k=>{const a=Math.abs(k);let s=String(Math.floor(a/100)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');if(a%100)s+=','+pad(a%100);return(k<0?'−':'')+s+' грн'};
+const parse=v=>{const t=String(v).replace(/\s/g,'').replace(',','.');if(t==='')return 0;return /^\d+(\.\d{1,2})?$/.test(t)?Math.round(t*100):NaN};
+const plain=k=>k?String(k/100).replace('.',','):'';
+const dmy=d=>d.split('-').reverse().join('.');
+const $=id=>document.getElementById(id);
+let view='home', period='month', chart=false, filter='all';
+const live=()=>S.ops.filter(o=>!o.deleted);
+const counted=()=>live().filter(o=>o.date>=S.startDate);
+const sum=(a,t)=>a.filter(o=>o.type===t).reduce((s,o)=>s+o.amount,0);
+function inPeriod(o){const n=new Date(),t=today();
+ if(period==='day')return o.date===t;
+ if(period==='week'){const m=new Date(n);m.setDate(n.getDate()-(n.getDay()+6)%7);const e=new Date(m);e.setDate(m.getDate()+6);return o.date>=iso(m)&&o.date<=iso(e)}
+ if(period==='month')return o.date.slice(0,7)===t.slice(0,7);
+ if(period==='year')return o.date.slice(0,4)===t.slice(0,4);
+ return true}
+const PAL=['#2a78d6','#eb6834','#1baf7a','#eda100','#e87ba4','#008300','#4a3aa7','#e34948','#7a8a90','#a0622d'];
+function pie(vals,colors,label){const t=vals.reduce((s,v)=>s+v,0);let at=0;
+ const stops=vals.map((v,i)=>{const from=at;at+=v/t*100;return colors[i]+' '+from+'% '+at+'%'});
+ return '<div class="pie" role="img" aria-label="'+label+'" style="background:conic-gradient('+stops.join(',')+')"></div>'}
+const pct=(v,t)=>(v/t*100).toFixed(1).replace('.',',')+'%';
+const dot=c=>'<i class="dot" style="background:'+c+'"></i>';
+function graph(list){
+ const i=sum(list,'in'),o=sum(list,'out');
+ if(!i&&!o)return '<p class="muted">Немає даних за цей період.</p>';
+ return pie([i,o],['var(--in)','var(--out)'],'Діаграма приходу і витрат')
+ +[['Прихід',i,'var(--in)'],['Витрати',o,'var(--out)']].map(([n,v,c])=>'<div class="row"><span>'+dot(c)+n+' · '+pct(v,i+o)+'</span><b>'+money(v)+'</b></div>').join('')}
+const catName=o=>esc(o.cat)+(o.supplier?' · '+esc(o.supplier):'');
+const opBtn=o=>'<button class="op" data-a="detail" data-id="'+o.id+'"><span>'+catName(o)+'<span class="muted" style="display:block">'+dmy(o.date)+' · '+o.time+' · '+(o.type==='in'?'прихід':'витрата')+'</span></span><b class="'+o.type+'">'+(o.type==='in'?'+':'−')+money(o.amount)+'</b></button>';
+const periodTabs=()=>'<div class="tabs">'+[['day','День'],['week','Тиждень'],['month','Місяць'],['year','Рік'],['all','Весь час']].map(([k,n])=>'<button data-a="period" data-t="'+k+'" aria-pressed="'+(k===period)+'">'+n+'</button>').join('')+'</div>';
+const sorted=a=>a.slice().sort((p,q)=>(q.date+q.time).localeCompare(p.date+p.time));
+
+let dbp;
+function idb(mode,fn){dbp=dbp||new Promise((ok,no)=>{const r=indexedDB.open('mii-mahazyn-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+ return dbp.then(db=>new Promise((ok,no)=>{const t=db.transaction('p',mode),q=fn(t.objectStore('p'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)}))}
+const getPhoto=id=>idb('readonly',st=>st.get(id)), putPhoto=(id,b)=>idb('readwrite',st=>st.put(b,id)), dropPhoto=id=>idb('readwrite',st=>st.delete(id)).catch(()=>{});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+async function addPhotos(files){const ids=[];for(const f of files){const id=uid();await putPhoto(id,f);ids.push(id)}return ids}
+const urls={};
+function hydrate(){document.querySelectorAll('img[data-ph]:not([src])').forEach(async img=>{const id=img.dataset.ph;try{if(!urls[id]){const b=await getPhoto(id);if(!b){img.alt='Фото не знайдено';return}urls[id]=URL.createObjectURL(b)}img.src=urls[id]}catch(e){img.alt='Фото недоступне'}})}
+let picking=false;const picked=new Set();
+const pickBar=()=>'<button class="full" data-a="picking">'+(picking?'Скасувати вибір':'Вибрати кілька фото')+'</button>'+(picking?'<button class="full primary" id="savePicked" data-a="savePicked">Зберегти вибрані ('+picked.size+')</button><div id="note" class="muted" role="status"></div>':'');
+const thumbs=(list)=>'<div class="grid">'+list.map(([o,id])=>'<button class="thumb'+(picked.has(id)?' picked':'')+'" data-a="'+(picking&&(view==='inv'||view==='sup')&&$('veil').hidden?'pick':'photo')+'" data-id="'+o.id+'" data-p="'+id+'"><img data-ph="'+id+'" alt="Накладна"><span class="muted">'+dmy(o.date).slice(0,5)+' · '+esc(o.supplier)+'</span></button>').join('')+'</div>';
+const photosOf=ops=>sorted(ops.filter(o=>o.cat===BUY)).flatMap(o=>(o.photos||[]).map(id=>[o,id]));
+const info=n=>Object.prototype.hasOwnProperty.call(S.supInfo,n)?S.supInfo[n]:(S.supInfo[n]={phones:'',comment:'',archived:false});
+const buys=n=>live().filter(o=>o.type==='out'&&o.cat===BUY&&(n===undefined||o.supplier===n));
+let supName='', supQuery='', showArch=false, invQ='', invFrom='', invTo='', invMin='', invMax='';
+function supList(){
+ const q=supQuery.trim().toLowerCase();
+ const names=S.suppliers.filter(n=>info(n).archived===showArch&&n.toLowerCase().includes(q));
+ const total=buys().filter(inPeriod).reduce((s,o)=>s+o.amount,0);
+ return (names.map(n=>'<div class="srow" data-i="'+S.suppliers.indexOf(n)+'">'+(q?'':'<span class="grip" aria-label="Перетягнути">≡</span>')+'<button class="op" data-a="sup" data-id="'+S.suppliers.indexOf(n)+'"><span>'+esc(n)+'</span><b>'+money(buys(n).filter(inPeriod).reduce((s,o)=>s+o.amount,0))+'</b></button></div>').join('')||'<p class="muted">'+(showArch?'Архів порожній.':'Постачальників не знайдено.')+'</p>')
+ +'<div class="card row"><span>Усього закупівель</span><b>'+money(total)+'</b></div>'}
+const invFilters=()=>'<input id="invq" class="gap" placeholder="Постачальник, сума або коментар" aria-label="Пошук накладних" value="'+esc(invQ)+'"><div class="two"><label>Від дати<input id="invfrom" type="date" value="'+invFrom+'"></label><label>До дати<input id="invto" type="date" value="'+invTo+'"></label></div><div class="two"><label>Сума від<input id="invmin" inputmode="decimal" value="'+esc(invMin)+'"></label><label>Сума до<input id="invmax" inputmode="decimal" value="'+esc(invMax)+'"></label></div>';
+function supCard(){
+ const n=supName,i=info(n),all=buys(n),l=sorted(all.filter(inPeriod)),ph=photosOf(all);
+ const tels=i.phones.split('\n').map(t=>t.trim()).filter(Boolean);
+ return '<button class="full" data-a="go" data-t="sups">‹ Постачальники</button><div class="card"><h2>'+esc(n)+'</h2>'
+ +tels.map((t,k)=>'<div><a href="tel:'+esc(t.replace(/[^+\d]/g,''))+'">'+esc(t)+'</a>'+(k===0?' <span class="muted">основний</span>':'')+'</div>').join('')
+ +(i.comment?'<p>'+esc(i.comment)+'</p>':'')+'<button class="full" data-a="supEdit">Редагувати</button><button class="full" data-a="supArch">'+(i.archived?'Відновити з архіву':'В архів')+'</button>'
+ +(S.ops.some(o=>o.supplier===n)?'':'<button class="full out" data-a="supDel">Видалити</button>')+'</div>'
+ +periodTabs()+'<div class="card row"><span>Закупівлі за період</span><b>'+money(l.reduce((s,o)=>s+o.amount,0))+'</b></div>'
+ +(l.map(opBtn).join('')||'<p class="muted">За цей період закупівель немає.</p>')
+ +'<h2>Накладні</h2>'+(ph.length?invFilters()+'<div id="invlist">'+invList()+'</div>':'<p class="muted">Фото накладних поки немає.</p>')}
+function supForm(isNew){
+ const i=isNew?{phones:'',comment:''}:info(supName);
+ open('<h2>'+(isNew?'Новий постачальник':'Постачальник')+'</h2><form id="sf" novalidate><label>Назва<input id="sn" value="'+esc(isNew?'':supName)+'"></label><label>Телефони (кожен з нового рядка, перший основний)<textarea id="sp" rows="3">'+esc(i.phones)+'</textarea></label><label>Коментар<textarea id="sc" rows="2">'+esc(i.comment)+'</textarea></label><p id="err" class="out" role="alert"></p><button class="full primary" type="submit">Зберегти</button><button class="full" type="button" data-a="close">Скасувати</button></form>');
+ $('sf').onsubmit=e=>{e.preventDefault();const n=$('sn').value.trim(),old=isNew?null:supName;
+  if(!n){$('err').textContent='Вкажіть назву.';return}
+  if(n!==old&&(S.suppliers.includes(n)||n==='__proto__')){$('err').textContent='Така назва вже є або не підходить.';return}
+  const data={phones:$('sp').value,comment:$('sc').value.trim(),archived:old?info(old).archived:false};
+  if(old){S.suppliers[S.suppliers.indexOf(old)]=n;S.ops.forEach(o=>{if(o.supplier===old)o.supplier=n});if(S.lastSup===old)S.lastSup=n;delete S.supInfo[old];supName=n}else S.suppliers.push(n);
+  S.supInfo[n]=data;save();close();render()}}
+function invList(){
+ const q=invQ.trim().toLowerCase();
+ const lo=parse(invMin),hi=parse(invMax);
+ const l=photosOf(buys(view==='sup'?supName:undefined)).filter(([o])=>(!(lo>0)||o.amount>=lo)&&(!(hi>0)||o.amount<=hi)).filter(([o])=>(o.supplier+' '+o.comment+' '+plain(o.amount)).toLowerCase().includes(q)&&(!invFrom||o.date>=invFrom)&&(!invTo||o.date<=invTo));
+ return l.length?pickBar()+thumbs(l):'<p class="muted">Фото накладних не знайдено. Додайте їх під час закупівлі або в картці операції.</p>'}
+function viewPhoto(o,id){
+ open('<p>'+esc(o.supplier)+' · '+dmy(o.date)+' · '+money(o.amount)+'</p><img class="big" data-ph="'+id+'" alt="Накладна">'
+ +[['detail','Відкрити операцію'],['phSave','Зберегти фото'],['phDel','Видалити фото'],['close','Закрити']].map(([a,n])=>'<button class="full" data-a="'+a+'" data-id="'+o.id+'" data-p="'+id+'">'+n+'</button>').join('')+'<div id="note" class="muted" role="status"></div>');hydrate()}
+function render(){
+ BUY=S.buyName;
+ document.documentElement.dataset.theme=S.theme;
+ $('title').textContent={reports:'Звіти',report:'Звіт',cats:'Категорії',in:'Прихід',out:'Витрати',sups:'Постачальники',sup:'Постачальник',inv:'Накладні',home:'Мій магазин',ops:'Операції',trash:'Кошик',set:'Налаштування'}[view];
+ const warn=stored?'':'<div class="card out">Браузер не зберігає дані. Після закриття записи зникнуть.</div>';
+ let h='';
+ const all=counted();
+ $('bal').innerHTML='<div><span class="muted">Накопичувальний баланс</span><b>'+money(S.start+sum(all,'in')-sum(all,'out'))+'</b></div>'+(view==='home'?'<button class="plus" data-a="choose">+ Додати операцію</button>':'');
+ if(EXT[view]){h=EXT[view]()}
+ else if(view==='home'){
+  const c=counted(),p=c.filter(inPeriod),i=sum(p,'in'),o=sum(p,'out');
+  h='<div class="two"><button class="out" data-a="list" data-t="out">Витрата ›</button><button class="in" data-a="list" data-t="in">Прихід ›</button></div>'
+  +periodTabs()
+  +'<div class="card"><div class="row"><span>Прихід</span><b class="in">'+money(i)+'</b></div><div class="row"><span>Витрати</span><b class="out">'+money(o)+'</b></div><div class="row"><span>Різниця</span><b>'+money(i-o)+'</b></div></div>'
+  +'<div class="card"><button class="full" data-a="chart">'+(chart?'Сховати графік':'Показати графік')+'</button>'+(chart?graph(p):'')+'</div>';
+ }else if(view==='in'||view==='out'){
+  const l=sorted(live().filter(o=>o.type===view&&inPeriod(o)));
+  h='<button class="full" data-a="go" data-t="home">‹ На головну</button><div class="two">'+[['out','Витрати'],['in','Прихід']].map(([k,n])=>'<button class="'+(k===view?'sw on '+k:'sw '+k)+'" data-a="list" data-t="'+k+'" aria-pressed="'+(k===view)+'">'+n+'</button>').join('')+'</div>'+periodTabs()
+  +'<div class="card row"><span>Разом</span><b class="'+view+'">'+money(l.reduce((s,o)=>s+o.amount,0))+'</b></div>'
+  +(l.map(opBtn).join('')||'<p class="muted">За цей період записів немає.</p>')
+  +'<div class="bottom"><button class="full primary" data-a="new" data-t="'+view+'">'+(view==='in'?'+ Новий прихід':'+ Нова витрата')+'</button></div>';
+ }else if(view==='ops'){
+  const l=sorted(live().filter(o=>filter==='all'||o.type===filter));
+  h='<button class="full primary" data-a="choose">+ Додати операцію</button><div class="tabs">'+[['all','Усі'],['in','Прихід'],['out','Витрати']].map(([k,n])=>'<button data-a="filter" data-t="'+k+'" aria-pressed="'+(k===filter)+'">'+n+'</button>').join('')+'</div>'+(l.map(opBtn).join('')||'<p class="muted">Операцій поки немає.</p>');
+ }else if(view==='sups'){
+  h='<button class="full primary" data-a="supNew">+ Новий постачальник</button><input id="supq" placeholder="Пошук за назвою" aria-label="Пошук за назвою" value="'+esc(supQuery)+'" style="margin-bottom:10px">'+periodTabs()+'<div id="suplist">'+supList()+'</div><button class="full" data-a="arch">'+(showArch?'Показати активних':'Показати архів')+'</button>';
+ }else if(view==='sup'){h=supCard();
+ }else if(view==='inv'){
+  h=invFilters()+'<div id="invlist">'+invList()+'</div>';
+ }else if(view==='trash'){
+  h='<p class="muted">Видалені операції зберігаються 30 днів.</p>'+(S.ops.filter(o=>o.deleted).map(o=>'<div class="card"><div class="row"><span>'+dmy(o.date)+' · '+catName(o)+'</span><b class="'+o.type+'">'+money(o.amount)+'</b></div><button data-a="restore" data-id="'+o.id+'">Відновити</button></div>').join('')||'<p>Кошик порожній.</p>');
+ }else{
+  h='<div class="card"><label>Початковий баланс, грн<input id="sb" inputmode="decimal" value="'+plain(S.start)+'" placeholder="0"></label><label>Дата початку обліку<input id="sd" type="date" value="'+S.startDate+'"></label><button class="full primary" data-a="saveStart">Зберегти</button></div>'
+  +'<div class="card"><label>Тема<select id="theme">'+[['auto','Як в iPhone'],['light','Світла'],['dark','Темна']].map(([k,n])=>'<option value="'+k+'"'+(k===S.theme?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'
+  +'<div class="card"><button class="full" data-a="export">Зберегти копію даних</button><button class="full" data-a="copy">Скопіювати дані текстом</button><label>Відновити з файлу копії<input id="file" type="file" accept=".json,application/json"></label><div id="note" class="muted" role="status"></div></div>';
+ }
+ $('main').innerHTML=warn+h;hydrate()}
+function open(html){$('box').innerHTML=html;$('veil').hidden=false;$('veil').scrollTop=0}
+function close(){$('veil').hidden=true}
+function ask(text,yes){open('<p>'+esc(text)+'</p><button class="full primary" id="yes">Підтвердити</button><button class="full" data-a="close">Скасувати</button>');$('yes').onclick=()=>{close();yes();save();render()}}
+const opts=(a,cur)=>a.map(v=>'<option'+(v===cur?' selected':'')+'>'+esc(v)+'</option>').join('');
+function form(type,src,edit){
+ const n=new Date(), isIn=type==='in', split=!!(src&&src.split);
+ const cats=isIn?S.inCats:S.outCats;
+ const act=cats.filter(x=>!S.arch[type].includes(x));
+ const cat=src?src.cat:(isIn||!act.includes(S.lastCat)?act[0]:S.lastCat);
+ open('<h2>'+(edit?'Редагування':isIn?'Новий прихід':'Нова витрата')+'</h2><form id="f" novalidate>'
+ +(isIn?'<label>Спосіб внесення<select id="mode"><option value="total">Загальна сума</option><option value="split"'+(split?' selected':'')+'>Готівка і безготівка</option></select></label>':'')
+ +'<div id="one"><label>Сума, грн<input id="amt" inputmode="decimal" autocomplete="off" value="'+(edit?plain(edit.amount):'')+'"></label></div>'
+ +(isIn?'<div id="split"><label>Готівка, грн<input id="cash" inputmode="decimal" autocomplete="off" value="'+(edit?plain(edit.cash):'')+'"></label><label>Безготівка, грн<input id="card" inputmode="decimal" autocomplete="off" value="'+(edit?plain(edit.card):'')+'"></label><p id="total"></p></div>':'')
+ +'<label>Категорія<select id="cat">'+opts(cats.filter(x=>!S.arch[type].includes(x)||x===(src&&src.cat)),cat)+'</select></label><label>Нова категорія (необов’язково)<input id="ncat"></label>'
+ +(isIn?'':'<div id="supw"><label>Постачальник<select id="sup"><option value="">Виберіть</option>'+opts(S.suppliers.filter(n=>!info(n).archived||(src&&src.supplier===n)),src?src.supplier:S.lastSup)+'</select></label><label>Або новий постачальник<input id="nsup"></label><label>Фото накладних (камера або галерея)<input id="ph" type="file" accept="image/*" multiple></label></div>')
+ +'<div class="two"><label>Дата<input id="date" type="date" value="'+(edit?edit.date:iso(n))+'"></label><label>Час<input id="time" type="time" value="'+(edit?edit.time:pad(n.getHours())+':'+pad(n.getMinutes()))+'"></label></div>'
+ +'<label>Коментар<textarea id="com" rows="2">'+esc(src?src.comment:'')+'</textarea></label><p id="err" class="out" role="alert"></p>'
+ +'<button class="full primary" type="submit">Зберегти</button><button class="full" type="button" data-a="close">Скасувати</button></form>');
+ const sync=()=>{
+  if(isIn){const s=$('mode').value==='split';$('one').hidden=s;$('split').hidden=!s;const t=parse($('cash').value)+parse($('card').value);$('total').textContent='Разом: '+(isNaN(t)?'—':money(t))}
+  else $('supw').hidden=($('ncat').value.trim()||$('cat').value)!==BUY};
+ $('f').oninput=sync;$('f').onchange=sync;sync();
+ (split?$('cash'):$('amt')).focus();
+ $('f').onsubmit=async e=>{e.preventDefault();const btn=e.submitter||$('f').querySelector('[type=submit]');if(btn.disabled)return;
+  const s=isIn&&$('mode').value==='split';
+  const cash=s?parse($('cash').value):0, card=s?parse($('card').value):0;
+  const amount=s?cash+card:parse($('amt').value);
+  const c=$('ncat').value.trim()||$('cat').value;
+  const sp=!isIn&&c===BUY?($('nsup').value.trim()||$('sup').value):'';
+  if(!(amount>0)){$('err').textContent='Введіть суму більше нуля, наприклад 1250,50.';return}
+  if(!isIn&&c===BUY&&!sp){$('err').textContent='Виберіть або додайте постачальника.';return}
+  if(!$('date').value||!$('time').value){$('err').textContent='Вкажіть дату і час.';return}
+  if(!cats.includes(c))cats.push(c);
+  if($('ncat').value.trim())S.arch[type]=S.arch[type].filter(x=>x!==c);
+  let photos=edit?(edit.photos||[]).slice():[];
+  if(!isIn&&c===BUY&&$('ph').files.length){btn.disabled=true;try{photos=photos.concat(await addPhotos($('ph').files))}catch(err){btn.disabled=false;$('err').textContent='Не вдалося зберегти фото. Приберіть їх і спробуйте ще раз.';return}}
+  if(sp&&!S.suppliers.includes(sp))S.suppliers.push(sp);
+  const op={id:edit?edit.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:edit?edit.created:Date.now(),type,amount,split:s,cash,card,cat:c,supplier:sp,photos,date:$('date').value,time:$('time').value,comment:$('com').value.trim()};
+  if(edit)S.ops[S.ops.findIndex(o=>o.id===edit.id)]=op;else S.ops.push(op);
+  if(!isIn){S.lastCat=c;if(sp)S.lastSup=sp}
+  save();render();
+  close()}}
+function detail(o){
+ const ph=(o.photos||[]).map(id=>[o,id]);
+ open('<h2 class="'+o.type+'">'+(o.type==='in'?'+':'−')+money(o.amount)+'</h2><p>'+catName(o)+'<br>'+dmy(o.date)+' '+o.time+(o.split?'<br>Готівка '+money(o.cash)+', безготівка '+money(o.card):'')+(o.comment?'<br>'+esc(o.comment):'')+'</p>'
+ +(o.cat===BUY?(ph.length?thumbs(ph):'')+'<label>Додати фото накладних<input id="addph" data-id="'+o.id+'" type="file" accept="image/*" multiple></label><p id="err" class="out" role="alert"></p>':'')
+ +['edit:Редагувати','repeat:Повторити операцію','del:Видалити','close:Закрити'].map(s=>{const[a,n]=s.split(':');return'<button class="full" data-a="'+a+'" data-id="'+o.id+'">'+n+'</button>'}).join(''));hydrate()}
+function backup(){return JSON.stringify(S)}
+const toUrl=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+async function fullBackup(){const photos={};for(const id of S.ops.flatMap(o=>o.photos||[])){const b=await getPhoto(id);if(b)photos[id]=await toUrl(b)}return JSON.stringify(Object.assign({},S,{photos}))}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='menu'){open('<h2>Меню</h2>'+[['home','Головна'],['ops','Операції'],['sups','Постачальники'],['inv','Накладні'],['reports','Звіти'],['set','Налаштування'],['trash','Кошик']].map(([k,n])=>'<button class="full" data-a="go" data-t="'+k+'">'+n+'</button>').join('')+'<button class="full" data-a="close">Закрити</button>');return}
+ const a=b.dataset.a,t=b.dataset.t,o=S.ops.find(x=>x.id===b.dataset.id);
+ if(!a)return;
+ if(a==='close')close();
+ else if(a==='go'){picking=false;picked.clear();view=t;close();render()}
+ else if(a==='list'){view=t;render();scrollTo(0,0)}
+ else if(a==='choose')open('<h2>Нова операція</h2><button class="full in" data-a="new" data-t="in">+ Прихід</button><button class="full out" data-a="new" data-t="out">− Витрата</button><button class="full" data-a="close">Скасувати</button>');
+ else if(a==='new')form(t);
+ else if(a==='period'){period=t;render()}
+ else if(a==='filter'){filter=t;render()}
+ else if(a==='chart'){chart=!chart;render()}
+ else if(a==='detail')detail(o);
+ else if(a==='sup'){invQ=invFrom=invTo=invMin=invMax='';picking=false;picked.clear();supName=S.suppliers[b.dataset.id];view='sup';render();scrollTo(0,0)}
+ else if(a==='supNew')supForm(true);
+ else if(a==='supEdit')supForm(false);
+ else if(a==='supArch'){info(supName).archived=!info(supName).archived;save();render()}
+ else if(a==='supDel')ask('Видалити постачальника?',()=>{S.suppliers=S.suppliers.filter(n=>n!==supName);delete S.supInfo[supName];if(S.lastSup===supName)S.lastSup='';view='sups'});
+ else if(a==='arch'){showArch=!showArch;render()}
+ else if(a==='photo')viewPhoto(o,b.dataset.p);
+ else if(a==='picking'){picking=!picking;picked.clear();render()}
+ else if(a==='pick'){const id=b.dataset.p;picked.has(id)?picked.delete(id):picked.add(id);b.classList.toggle('picked');b.setAttribute('aria-pressed',picked.has(id));$('savePicked').textContent='Зберегти вибрані ('+picked.size+')'}
+ else if(a==='savePicked'){const note=$('note');
+  if(!picked.size){note.textContent='Спочатку торкніться потрібних фото.';return}
+  try{const d=window.claude&&await window.claude.use('downloads');
+   if(!d){note.textContent='Тут збереження недоступне.';return}
+   const files=[];for(const id of picked){const blob=await getPhoto(id);if(blob)files.push([blob,'Накладна_'+(files.length+1)+(blob.type==='image/png'?'.png':'.jpg')])}
+   let data,filename;
+   if(files.length===1)[data,filename]=files[0];
+   else{const z=new JSZip();for(const [blob,name] of files)z.file(name,await blob.arrayBuffer());data=await z.generateAsync({type:'blob'});filename='Накладні_'+dmy(today())+'.zip'}
+   await d.save({filename,data});note.textContent='Запит на збереження надіслано.'
+  }catch(err){note.textContent='Фото не збережено.'}}
+ else if(a==='phDel'){const id=b.dataset.p;ask('Перемістити фото накладної до кошика?',()=>{o.photos=o.photos.filter(x=>x!==id);S.delPhotos.push({id,op:o.id,at:Date.now()})})}
+ else if(a==='phSave'){const note=$('note');
+  try{const d=window.claude&&await window.claude.use('downloads');const blob=await getPhoto(b.dataset.p);
+   if(!d||!blob){note.textContent='Тут збереження недоступне.';return}
+   await d.save({filename:'Накладна_'+dmy(o.date)+(blob.type==='image/png'?'.png':'.jpg'),data:blob});note.textContent='Запит на збереження надіслано.'
+  }catch(err){note.textContent='Фото не збережено.'}}
+ else if(a==='edit')form(o.type,o,o);
+ else if(a==='repeat')form(o.type,o);
+ else if(a==='del')ask('Перемістити операцію до кошика?',()=>{o.deleted=Date.now()});
+ else if(a==='restore'){delete o.deleted;save();render()}
+ else if(a==='saveStart'){const v=parse($('sb').value),d=$('sd').value;
+  if(isNaN(v)||!d){open('<p>Перевірте суму та дату.</p><button class="full" data-a="close">Добре</button>');return}
+  ask('Баланс і підсумки буде перераховано. Зберегти зміни?',()=>{S.start=v;S.startDate=d})}
+ else if(a==='export'){const note=$('note');
+  try{const d=window.claude&&await window.claude.use('downloads');
+   if(!d){note.textContent='Тут завантаження недоступне. Скористайтеся кнопкою копіювання тексту.';return}
+   await d.save({filename:'Мій магазин_копія_'+dmy(today())+'.json',data:await fullBackup()});note.textContent='Запит на збереження файлу надіслано.'
+  }catch(err){note.textContent='Файл не збережено.'}}
+ else if(a==='copy'){const note=$('note');
+  try{await navigator.clipboard.writeText(backup());note.textContent='Скопійовано без фото. Вставте в Нотатки.'}catch(err){note.textContent='Не вдалося скопіювати.'}}
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='supq'){supQuery=t.value;$('suplist').innerHTML=supList()}
+ if(t.id.startsWith('inv')&&t.id!=='invlist'){invQ=$('invq').value;invFrom=$('invfrom').value;invTo=$('invto').value;invMin=$('invmin').value;invMax=$('invmax').value;picked.clear();$('invlist').innerHTML=invList();hydrate()}
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='addph'&&e.target.files.length){const o=S.ops.find(x=>x.id===e.target.dataset.id);
+  addPhotos(e.target.files).then(ids=>{o.photos=(o.photos||[]).concat(ids);save();render();detail(o)}).catch(()=>{$('err').textContent='Не вдалося зберегти фото.'})}
+ if(e.target.id==='theme'){S.theme=e.target.value;save();render()}
+ if(e.target.id==='file'&&e.target.files[0]){e.target.files[0].text().then(txt=>{
+  let d;try{d=JSON.parse(txt)}catch(err){d=null}
+  const ok=d&&d.version===1&&Array.isArray(d.ops)&&Array.isArray(d.inCats)&&Array.isArray(d.outCats)&&Array.isArray(d.suppliers)&&d.ops.every(o=>/^[a-z0-9]+$/.test(o.id)&&(o.type==='in'||o.type==='out')&&Number.isInteger(o.amount)&&/^\d{4}-\d\d-\d\d$/.test(o.date)&&/^\d\d:\d\d$/.test(o.time));
+  if(!ok){$('note').textContent='Це не файл копії «Мій магазин».';return}
+  const ph=Object.entries(d.photos||{});
+  const safe=d.ops.every(o=>(o.photos||[]).every(id=>/^[a-z0-9]+$/.test(id)))&&ph.every(([id,u])=>/^[a-z0-9]+$/.test(id)&&String(u).startsWith('data:image/'));
+  if(!safe){$('note').textContent='Файл копії пошкоджений.';return}
+  ask('Поточні дані на iPhone будуть замінені даними з резервної копії.',async()=>{
+   try{for(const [id,u] of ph){const [head,body]=u.split(',');await putPhoto(id,new Blob([Uint8Array.from(atob(body),c=>c.charCodeAt(0))],{type:head.slice(5).split(';')[0]}))}}catch(err){$('note').textContent='Не вдалося відновити фото.';return}
+   delete d.photos;S=Object.assign(fresh(),{supInfo:{}},d);save();render()})})}
+});
+document.addEventListener('pointerdown',e=>{
+ const g=e.target.closest('.grip');if(!g)return;e.preventDefault();
+ const row=g.parentElement,list=row.parentElement;row.classList.add('drag');
+ const move=ev=>{const y=ev.clientY;let p;
+  while((p=row.previousElementSibling)&&p.matches('.srow')&&y<p.getBoundingClientRect().top+p.offsetHeight/2)list.insertBefore(p,row.nextSibling);
+  while((p=row.nextElementSibling)&&p.matches('.srow')&&y>p.getBoundingClientRect().top+p.offsetHeight/2)list.insertBefore(p,row);
+  if(y<90)scrollBy(0,-12);else if(y>innerHeight-60)scrollBy(0,12)};
+ const end=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+  const names=[...list.querySelectorAll('.srow')].map(r=>S.suppliers[r.dataset.i]),set=new Set(names);let k=0;
+  S.suppliers=S.suppliers.map(n=>set.has(n)?names[k++]:n);save();render()};
+ addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end)});
+render();
+gone.forEach(dropPhoto);
+</script>
+<script src="save.js"></script>
+<script src="more.js"></script>
+</body>
+</html>
