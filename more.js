@@ -20,6 +20,15 @@ async function give(filename,make){
   await d.save({filename,data:await make()});note('Запит на збереження надіслано.');return true
  }catch(e){note('Файл не збережено.');return false}}
 
+/* ---------- Баланс по місяцях ---------- */
+const MONTHS=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+EXT.months=()=>{const l=counted(),keys=[...new Set(l.map(o=>o.date.slice(0,7)))].sort().reverse();
+ return '<button class="full" data-a="go" data-t="home">‹ На головну</button><p class="muted">Прихід мінус витрати за кожен місяць.</p>'
+ +(keys.map(k=>{const m=l.filter(o=>o.date.slice(0,7)===k),d=sum(m,'in')-sum(m,'out');
+  return '<div class="card row"><span>'+MONTHS[Number(k.slice(5))-1]+' '+k.slice(0,4)+'</span><b class="'+(d<0?'out':'in')+'">'+(d>0?'+':'')+money(d)+'</b></div>'}).join('')||'<p class="muted">Операцій поки немає.</p>')
+ +(S.start?'<p class="muted">Початковий баланс '+money(S.start)+' входить у баланс загалом, але не в різницю за місяці.</p>':'')};
+$('bal').addEventListener('click',()=>{view='months';render();scrollTo(0,0)});
+
 /* ---------- Операції ---------- */
 const F0={q:'',type:'all',sup:'',cat:'',from:'',to:''};
 let F={...F0};

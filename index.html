@@ -72,7 +72,7 @@ table{width:100%;border-collapse:collapse;margin-bottom:12px}td,th{text-align:le
 .bottom button{display:block;max-width:488px;margin:0 auto;padding:16px;font-weight:600}
 main:has(.bottom){padding-bottom:110px}
 </style>
-<header><div id="bal" class="card bal"></div><div class="hrow"><button id="menu" aria-label="Меню">☰</button><h1 id="title">Мій магазин</h1></div></header>
+<header><div id="bal" class="card bal" role="button" tabindex="0" style="cursor:pointer"></div><div class="hrow"><button id="menu" aria-label="Меню">☰</button><h1 id="title">Мій магазин</h1></div></header>
 <main id="main"></main>
 <div id="veil" hidden><div id="box"></div></div>
 <script src="lib/jszip.min.js"></script>
@@ -179,11 +179,11 @@ function viewPhoto(o,id){
 function render(){
  BUY=S.buyName;
  document.documentElement.dataset.theme=S.theme;
- $('title').textContent={reports:'Звіти',report:'Звіт',cats:'Категорії',in:'Прихід',out:'Витрати',sups:'Постачальники',sup:'Постачальник',inv:'Накладні',home:'Мій магазин',ops:'Операції',trash:'Кошик',set:'Налаштування'}[view];
+ $('title').textContent={months:'Баланс по місяцях',reports:'Звіти',report:'Звіт',cats:'Категорії',in:'Прихід',out:'Витрати',sups:'Постачальники',sup:'Постачальник',inv:'Накладні',home:'Мій магазин',ops:'Операції',trash:'Кошик',set:'Налаштування'}[view];
  const warn=stored?'':'<div class="card out">Браузер не зберігає дані. Після закриття записи зникнуть.</div>';
  let h='';
  const all=counted();
- $('bal').innerHTML='<div><span class="muted">Накопичувальний баланс</span><b>'+money(S.start+sum(all,'in')-sum(all,'out'))+'</b></div>';
+ $('bal').innerHTML='<div><span class="muted">Баланс загалом ›</span><b>'+money(S.start+sum(all,'in')-sum(all,'out'))+'</b></div>';
  if(EXT[view]){h=EXT[view]()}
  else if(view==='home'){
   const c=counted(),p=c.filter(inPeriod),i=sum(p,'in'),o=sum(p,'out');
