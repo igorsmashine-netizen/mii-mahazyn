@@ -120,10 +120,10 @@ const dot=c=>'<i class="dot" style="background:'+c+'"></i>';
 function graph(list){
  const i=sum(list,'in'),o=sum(list,'out');
  if(!i&&!o)return '<p class="muted">Немає даних за цей період.</p>';
- return pie([i,o],['var(--in)','var(--out)'],'Діаграма приходу і витрат')
- +[['Прихід',i,'var(--in)'],['Витрати',o,'var(--out)']].map(([n,v,c])=>'<div class="row"><span>'+dot(c)+n+' · '+pct(v,i+o)+'</span><b>'+money(v)+'</b></div>').join('')}
+ return pie([i,o],['var(--in)','var(--out)'],'Діаграма доходу і витрат')
+ +[['Дохід',i,'var(--in)'],['Витрати',o,'var(--out)']].map(([n,v,c])=>'<div class="row"><span>'+dot(c)+n+' · '+pct(v,i+o)+'</span><b>'+money(v)+'</b></div>').join('')}
 const catName=o=>esc(o.cat)+(o.supplier?' · '+esc(o.supplier):'');
-const opBtn=o=>'<button class="op" data-a="detail" data-id="'+o.id+'"><span>'+catName(o)+'<span class="muted" style="display:block">'+dmy(o.date)+' · '+o.time+' · '+(o.type==='in'?'прихід':'витрата')+'</span></span><b class="'+o.type+'">'+(o.type==='in'?'+':'−')+money(o.amount)+'</b></button>';
+const opBtn=o=>'<button class="op" data-a="detail" data-id="'+o.id+'"><span>'+catName(o)+'<span class="muted" style="display:block">'+dmy(o.date)+' · '+o.time+' · '+(o.type==='in'?'дохід':'витрата')+'</span></span><b class="'+o.type+'">'+(o.type==='in'?'+':'−')+money(o.amount)+'</b></button>';
 const periodTabs=()=>'<div class="tabs">'+[['day','День'],['week','Тиждень'],['month','Місяць'],['year','Рік'],['all','Весь час']].map(([k,n])=>'<button data-a="period" data-t="'+k+'" aria-pressed="'+(k===period)+'">'+n+'</button>').join('')+'</div>';
 const sorted=a=>a.slice().sort((p,q)=>(q.date+q.time).localeCompare(p.date+p.time));
 
@@ -179,7 +179,7 @@ function viewPhoto(o,id){
 function render(){
  BUY=S.buyName;
  document.documentElement.dataset.theme=S.theme;
- $('title').textContent={months:'Баланс по місяцях',reports:'Звіти',report:'Звіт',cats:'Категорії',in:'Прихід',out:'Витрати',sups:'Постачальники',sup:'Постачальник',inv:'Накладні',home:'Мій магазин',ops:'Операції',trash:'Кошик',set:'Налаштування'}[view];
+ $('title').textContent={months:'Баланс по місяцях',reports:'Звіти',report:'Звіт',cats:'Категорії',in:'Дохід',out:'Витрати',sups:'Постачальники',sup:'Постачальник',inv:'Накладні',home:'Мій магазин',ops:'Операції',trash:'Кошик',set:'Налаштування'}[view];
  const warn=stored?'':'<div class="card out">Браузер не зберігає дані. Після закриття записи зникнуть.</div>';
  let h='';
  const all=counted();
@@ -187,19 +187,19 @@ function render(){
  if(EXT[view]){h=EXT[view]()}
  else if(view==='home'){
   const c=counted(),p=c.filter(inPeriod),i=sum(p,'in'),o=sum(p,'out');
-  h='<div class="two"><button class="out" data-a="list" data-t="out">Витрата ›</button><button class="in" data-a="list" data-t="in">Прихід ›</button></div>'
+  h='<div class="two"><button class="out" data-a="list" data-t="out">Витрата ›</button><button class="in" data-a="list" data-t="in">Дохід ›</button></div>'
   +periodTabs()
-  +'<div class="card"><div class="row"><span>Прихід</span><b class="in">'+money(i)+'</b></div><div class="row"><span>Витрати</span><b class="out">'+money(o)+'</b></div><div class="row"><span>Різниця</span><b>'+money(i-o)+'</b></div></div>'
+  +'<div class="card"><div class="row"><span>Дохід</span><b class="in">'+money(i)+'</b></div><div class="row"><span>Витрати</span><b class="out">'+money(o)+'</b></div><div class="row"><span>Різниця</span><b>'+money(i-o)+'</b></div></div>'
   +'<div class="card"><button class="full" data-a="chart">'+(chart?'Сховати графік':'Показати графік')+'</button>'+(chart?graph(p):'')+'</div><div class="bottom"><button class="full primary" data-a="choose">+ Додати операцію</button></div>';
  }else if(view==='in'||view==='out'){
   const l=sorted(live().filter(o=>o.type===view&&inPeriod(o)));
-  h='<button class="full" data-a="go" data-t="home">‹ На головну</button><div class="two">'+[['out','Витрати'],['in','Прихід']].map(([k,n])=>'<button class="'+(k===view?'sw on '+k:'sw '+k)+'" data-a="list" data-t="'+k+'" aria-pressed="'+(k===view)+'">'+n+'</button>').join('')+'</div>'+periodTabs()
+  h='<button class="full" data-a="go" data-t="home">‹ На головну</button><div class="two">'+[['out','Витрати'],['in','Дохід']].map(([k,n])=>'<button class="'+(k===view?'sw on '+k:'sw '+k)+'" data-a="list" data-t="'+k+'" aria-pressed="'+(k===view)+'">'+n+'</button>').join('')+'</div>'+periodTabs()
   +'<div class="card row"><span>Разом</span><b class="'+view+'">'+money(l.reduce((s,o)=>s+o.amount,0))+'</b></div>'
   +(l.map(opBtn).join('')||'<p class="muted">За цей період записів немає.</p>')
-  +'<div class="bottom"><button class="full primary" data-a="new" data-t="'+view+'">'+(view==='in'?'+ Новий прихід':'+ Нова витрата')+'</button></div>';
+  +'<div class="bottom"><button class="full primary" data-a="new" data-t="'+view+'">'+(view==='in'?'+ Новий дохід':'+ Нова витрата')+'</button></div>';
  }else if(view==='ops'){
   const l=sorted(live().filter(o=>filter==='all'||o.type===filter));
-  h='<button class="full primary" data-a="choose">+ Додати операцію</button><div class="tabs">'+[['all','Усі'],['in','Прихід'],['out','Витрати']].map(([k,n])=>'<button data-a="filter" data-t="'+k+'" aria-pressed="'+(k===filter)+'">'+n+'</button>').join('')+'</div>'+(l.map(opBtn).join('')||'<p class="muted">Операцій поки немає.</p>');
+  h='<button class="full primary" data-a="choose">+ Додати операцію</button><div class="tabs">'+[['all','Усі'],['in','Дохід'],['out','Витрати']].map(([k,n])=>'<button data-a="filter" data-t="'+k+'" aria-pressed="'+(k===filter)+'">'+n+'</button>').join('')+'</div>'+(l.map(opBtn).join('')||'<p class="muted">Операцій поки немає.</p>');
  }else if(view==='sups'){
   h='<button class="full primary" data-a="supNew">+ Новий постачальник</button><input id="supq" placeholder="Пошук за назвою" aria-label="Пошук за назвою" value="'+esc(supQuery)+'" style="margin-bottom:10px">'+periodTabs()+'<div id="suplist">'+supList()+'</div><button class="full" data-a="arch">'+(showArch?'Показати активних':'Показати архів')+'</button>';
  }else if(view==='sup'){h=supCard();
@@ -222,7 +222,7 @@ function form(type,src,edit){
  const cats=isIn?S.inCats:S.outCats;
  const act=cats.filter(x=>!S.arch[type].includes(x));
  const cat=src?src.cat:(isIn||!act.includes(S.lastCat)?act[0]:S.lastCat);
- open('<h2>'+(edit?'Редагування':isIn?'Новий прихід':'Нова витрата')+'</h2><form id="f" novalidate>'
+ open('<h2>'+(edit?'Редагування':isIn?'Новий дохід':'Нова витрата')+'</h2><form id="f" novalidate>'
  +(isIn?'<label>Спосіб внесення<select id="mode"><option value="total">Загальна сума</option><option value="split"'+(split?' selected':'')+'>Готівка і безготівка</option></select></label>':'')
  +'<div id="one"><label>Сума, грн<input id="amt" inputmode="decimal" autocomplete="off" value="'+(edit?plain(edit.amount):'')+'"></label></div>'
  +(isIn?'<div id="split"><label>Готівка, грн<input id="cash" inputmode="decimal" autocomplete="off" value="'+(edit?plain(edit.cash):'')+'"></label><label>Безготівка, грн<input id="card" inputmode="decimal" autocomplete="off" value="'+(edit?plain(edit.card):'')+'"></label><p id="total"></p></div>':'')
@@ -271,7 +271,7 @@ document.addEventListener('click',async e=>{
  if(a==='close')close();
  else if(a==='go'){picking=false;picked.clear();view=t;close();render()}
  else if(a==='list'){view=t;render();scrollTo(0,0)}
- else if(a==='choose')open('<h2>Нова операція</h2><button class="full in" data-a="new" data-t="in">+ Прихід</button><button class="full out" data-a="new" data-t="out">− Витрата</button><button class="full" data-a="close">Скасувати</button>');
+ else if(a==='choose')open('<h2>Нова операція</h2><button class="full in" data-a="new" data-t="in">+ Дохід</button><button class="full out" data-a="new" data-t="out">− Витрата</button><button class="full" data-a="close">Скасувати</button>');
  else if(a==='new')form(t);
  else if(a==='period'){period=t;render()}
  else if(a==='filter'){filter=t;render()}

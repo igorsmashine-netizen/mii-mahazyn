@@ -23,7 +23,7 @@ async function give(filename,make){
 /* ---------- Баланс по місяцях ---------- */
 const MONTHS=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
 EXT.months=()=>{const l=counted(),keys=[...new Set(l.map(o=>o.date.slice(0,7)))].sort().reverse();
- return '<button class="full" data-a="go" data-t="home">‹ На головну</button><p class="muted">Прихід мінус витрати за кожен місяць.</p>'
+ return '<button class="full" data-a="go" data-t="home">‹ На головну</button><p class="muted">Дохід мінус витрати за кожен місяць.</p>'
  +(keys.map(k=>{const m=l.filter(o=>o.date.slice(0,7)===k),d=sum(m,'in')-sum(m,'out');
   return '<div class="card row"><span>'+MONTHS[Number(k.slice(5))-1]+' '+k.slice(0,4)+'</span><b class="'+(d<0?'out':'in')+'">'+(d>0?'+':'')+money(d)+'</b></div>'}).join('')||'<p class="muted">Операцій поки немає.</p>')
  +(S.start?'<p class="muted">Початковий баланс '+money(S.start)+' входить у баланс загалом, але не в різницю за місяці.</p>':'')};
@@ -36,15 +36,15 @@ const found=()=>{const q=F.q.trim().toLowerCase().replace(/\s/g,' ');
  return sorted(live().filter(o=>(F.type==='all'||o.type===F.type)&&(!F.sup||o.supplier===F.sup)&&(!F.cat||o.type+':'+o.cat===F.cat)&&between(o,F.from,F.to)
   &&(!q||[o.comment,o.cat,o.supplier,plain(o.amount),money(o.amount)].join(' ').toLowerCase().includes(q))))};
 function opsResult(){const l=found(),i=sum(l,'in'),o=sum(l,'out');let day='';
- return '<div class="card">'+line('Прихід',money(i),'in')+line('Витрати',money(o),'out')+line('Різниця',money(i-o))+'</div>'
+ return '<div class="card">'+line('Дохід',money(i),'in')+line('Витрати',money(o),'out')+line('Різниця',money(i-o))+'</div>'
  +(l.map(x=>{const h=x.date===day?'':'<h3>'+dmy(day=x.date)+'</h3>';return h+opBtn(x)}).join('')||'<p class="muted">Нічого не знайдено.</p>')}
 let filtersOpen=false;
-EXT.ops=()=>'<div class="two"><button class="out" data-a="list" data-t="out">Витрати ›</button><button class="in" data-a="list" data-t="in">Прихід ›</button></div><button class="full primary" data-a="choose">+ Додати операцію</button><input id="fq" class="gap" placeholder="Сума, коментар, постачальник, категорія" aria-label="Пошук" value="'+esc(F.q)+'">'
+EXT.ops=()=>'<div class="two"><button class="out" data-a="list" data-t="out">Витрати ›</button><button class="in" data-a="list" data-t="in">Дохід ›</button></div><button class="full primary" data-a="choose">+ Додати операцію</button><input id="fq" class="gap" placeholder="Сума, коментар, постачальник, категорія" aria-label="Пошук" value="'+esc(F.q)+'">'
  +chips('quick',[['today','Сьогодні'],['yesterday','Вчора'],['week','Тиждень'],['month','Місяць'],['all','Увесь час']],['today','yesterday','week','month','all'].find(k=>range(k).join()===[F.from,F.to].join()))
  +'<details class="card"'+(filtersOpen?' open':'')+'><summary>Фільтри</summary>'
- +select('ft','Тип',[['all','Усі'],['in','Прихід'],['out','Витрати']],F.type)
+ +select('ft','Тип',[['all','Усі'],['in','Дохід'],['out','Витрати']],F.type)
  +select('fs','Постачальник',[['','Усі'],...S.suppliers.map(n=>[n,n])],F.sup)
- +select('fc','Категорія',[['','Усі'],...S.inCats.map(c=>['in:'+c,'Прихід: '+c]),...S.outCats.map(c=>['out:'+c,'Витрата: '+c])],F.cat)
+ +select('fc','Категорія',[['','Усі'],...S.inCats.map(c=>['in:'+c,'Дохід: '+c]),...S.outCats.map(c=>['out:'+c,'Витрата: '+c])],F.cat)
  +'<div class="two">'+dateIn('ff','Від дати',F.from)+dateIn('fto','До дати',F.to)+'</div><button class="full" data-a="freset">Скинути фільтри</button></details><div id="opsres">'+opsResult()+'</div>';
 
 /* ---------- Категорії ---------- */
@@ -53,7 +53,7 @@ const catsOf=t=>t==='in'?S.inCats:S.outCats;
 const used=(t,c)=>S.ops.some(o=>o.type===t&&o.cat===c);
 EXT.cats=()=>{const a=catsOf(ct),arch=S.arch[ct];
  const row=(c,off)=>'<div class="srow" data-c="'+a.indexOf(c)+'">'+(off?'':'<span class="grip cgrip" aria-label="Перетягнути">≡</span>')+'<button class="op" data-a="cat" data-t="'+a.indexOf(c)+'">'+esc(c)+'</button></div>';
- return chips('ctype',[['out','Витрати'],['in','Прихід']],ct)+'<button class="full primary" data-a="catNew">+ Нова категорія</button><button class="full" data-a="catMerge">Об’єднати дві категорії</button><div>'+a.filter(c=>!arch.includes(c)).map(c=>row(c)).join('')+'</div>'
+ return chips('ctype',[['out','Витрати'],['in','Дохід']],ct)+'<button class="full primary" data-a="catNew">+ Нова категорія</button><button class="full" data-a="catMerge">Об’єднати дві категорії</button><div>'+a.filter(c=>!arch.includes(c)).map(c=>row(c)).join('')+'</div>'
  +(arch.length?'<h3>Архів</h3>'+arch.map(c=>row(c,true)).join(''):'')};
 function renameCat(t,old,n){const a=catsOf(t);a[a.indexOf(old)]=n;S.ops.forEach(o=>{if(o.type===t&&o.cat===old)o.cat=n});
  S.arch[t]=S.arch[t].map(c=>c===old?n:c);if(t==='out'){if(old===BUY)S.buyName=BUY=n;if(S.lastCat===old)S.lastCat=n}
@@ -87,7 +87,7 @@ function kill(ids){const gone_=S.ops.filter(o=>o.deleted&&ids.has(o.id)),ph=[...
 
 /* ---------- Звіти ---------- */
 let R={kind:'',from:range('month')[0],to:range('month')[1],step:'day',from2:range('prev')[0],to2:range('prev')[1]};
-const KINDS={income:'Статистика приходу',expense:'Статистика витрат',sups:'Звіт за постачальниками',compare:'Порівняння періодів',export:'Експорт Excel і PDF'};
+const KINDS={income:'Статистика доходу',expense:'Статистика витрат',sups:'Звіт за постачальниками',compare:'Порівняння періодів',export:'Експорт Excel і PDF'};
 const inRange=(a=R.from,b=R.to)=>counted().filter(o=>between(o,a,b));
 function figures(l){const inc=l.filter(o=>o.type==='in'),out=l.filter(o=>o.type==='out'),sp=inc.filter(o=>o.split);
  const group=(a,key)=>{const m=new Map();a.forEach(o=>m.set(o[key],(m.get(o[key])||0)+o.amount));return [...m].sort((x,y)=>y[1]-x[1])};
@@ -107,8 +107,8 @@ function reportBody(){const f=figures(inRange());
  if(R.kind==='sups')return '<table><tr><th>Постачальник</th><th>Сума</th></tr>'+f.sups.map(([n,v])=>'<tr><td><button class="link" '+drill('sup',n)+'>'+esc(n)+'</button></td><td>'+money(v)+'</td></tr>').join('')+'<tr><th>Разом</th><th>'+money(total(f.sups.map(x=>({amount:x[1]}))))+'</th></tr></table>';
  if(R.kind==='compare'){const g=figures(inRange(R.from2,R.to2));
   const block=(n,a,b,t)=>{const d=a-b,p=b?(d/Math.abs(b)*100).toFixed(1).replace('.',','):null;return '<div class="card"><h3>'+n+'</h3><button class="link row" '+drill('p1',t)+'><span>Перший</span><b>'+money(a)+'</b></button><button class="link row" '+drill('p2',t)+'><span>Другий</span><b>'+money(b)+'</b></button>'+line('Зміна',(d>0?'+':'')+money(d)+(p===null?'':' ('+(d>0?'+':'')+p+'%)'))+'</div>'};
-  return '<p class="muted">Зміна: перший період порівняно з другим.</p>'+block('Прихід',f.in,g.in,'in')+block('Витрати',f.out,g.out,'out')+block('Різниця',f.in-f.out,g.in-g.out,'all')}
- return '<div class="card">'+line('Прихід',money(f.in),'in')+line('Витрати',money(f.out),'out')+line('Різниця',money(f.in-f.out))+line('Операцій',f.ops.length)+'</div>'}
+  return '<p class="muted">Зміна: перший період порівняно з другим.</p>'+block('Дохід',f.in,g.in,'in')+block('Витрати',f.out,g.out,'out')+block('Різниця',f.in-f.out,g.in-g.out,'all')}
+ return '<div class="card">'+line('Дохід',money(f.in),'in')+line('Витрати',money(f.out),'out')+line('Різниця',money(f.in-f.out))+line('Операцій',f.ops.length)+'</div>'}
 const exportBtns=()=>'<div class="two"><button data-a="xlsx">Excel</button><button data-a="pdf">PDF</button></div><div id="note" class="muted" role="status"></div>';
 EXT.reports=()=>Object.entries(KINDS).map(([k,n])=>'<button class="full" data-a="report" data-t="'+k+'">'+n+' ›</button>').join('')
  +'<h3>Збережені звіти</h3>'+(S.reports.map(r=>'<button class="op" data-a="saved" data-t="'+r.id+'"><span>'+esc(r.name)+'<span class="muted" style="display:block">'+KINDS[r.kind]+' · '+rangeName(r.from,r.to)+' · створено '+dmy(r.created)+'</span></span></button>').join('')||'<p class="muted">Поки немає.</p>');
@@ -119,11 +119,11 @@ EXT.report=()=>'<button class="full" data-a="go" data-t="reports">‹ Звіти
 
 /* ---------- Excel і PDF ---------- */
 function sheets(f){const u=v=>v/100;
- return [['Загальний звіт',[['Період',rangeName(R.from,R.to)],['Прихід',u(f.in)],['Витрати',u(f.out)],['Різниця',u(f.in-f.out)]]],
+ return [['Загальний звіт',[['Період',rangeName(R.from,R.to)],['Дохід',u(f.in)],['Витрати',u(f.out)],['Різниця',u(f.in-f.out)]]],
  ['Готівка і безготівка',[['Вид','Сума'],['Готівка',u(f.cash)],['Безготівка',u(f.card)],['Нерозподілені',u(f.rest)],['Разом',u(f.in)]]],
  ['Витрати за категоріями',[['Категорія','Сума'],...f.cats.map(([c,v])=>[c,u(v)]),['Разом',u(f.out)]]],
  ['Закупівлі',[['Постачальник','Сума'],...f.sups.map(([n,v])=>[n,u(v)]),['Разом',u(f.sups.reduce((s,x)=>s+x[1],0))]]],
- ['Усі операції',[['Дата','Час','Тип','Категорія','Сума','Постачальник','Коментар'],...f.ops.map(o=>[dmy(o.date),o.time,o.type==='in'?'Прихід':'Витрата',o.cat,u(o.amount),o.supplier,o.comment])]]]}
+ ['Усі операції',[['Дата','Час','Тип','Категорія','Сума','Постачальник','Коментар'],...f.ops.map(o=>[dmy(o.date),o.time,o.type==='in'?'Дохід':'Витрата',o.cat,u(o.amount),o.supplier,o.comment])]]]}
 const fileName=ext=>'Мій магазин_Звіт_'+(R.from?dmy(R.from):'початок')+'-'+(R.to?dmy(R.to):dmy(today()))+'.'+ext;
 async function xlsx(){await lib(XL);const wb=XLSX.utils.book_new();
  for(const[n,rows]of sheets(figures(inRange()))){const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map((_,i)=>({wch:Math.min(50,Math.max(...rows.map(r=>String(r[i]??'').length))+2)}));XLSX.utils.book_append_sheet(wb,ws,n)}
