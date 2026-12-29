@@ -217,6 +217,25 @@ function open(html){$('box').innerHTML=html;$('veil').hidden=false;$('veil').scr
 function close(){$('veil').hidden=true}
 function ask(text,yes){open('<p>'+esc(text)+'</p><button class="full primary" id="yes">Підтвердити</button><button class="full" data-a="close">Скасувати</button>');$('yes').onclick=()=>{close();yes();save();render()}}
 const opts=(a,cur)=>a.map(v=>'<option'+(v===cur?' selected':'')+'>'+esc(v)+'</option>').join('');
+// Пошук постачальника: без урахування регістру, пробілів і розкладки (укр/латиниця), прощає одну помилку.
+const TR={а:'a',б:'b',в:'v',г:'h',ґ:'g',д:'d',е:'e',є:'ie',ж:'zh',з:'z',и:'y',і:'i',ї:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'shch',ь:'',ю:'iu',я:'ia',ы:'y',э:'e',ё:'e',ъ:''};
+const norm=t=>[...t.toLowerCase()].map(c=>TR[c]??c).join('').replace(/['’ʼ"«»]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function close1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;
+ return a.slice(i+1)===b.slice(i+1)||a.slice(i+1)===b.slice(i)||a.slice(i)===b.slice(i+1)}
+function matchSup(names,q){const words=norm(q).split(' ').filter(Boolean);if(!words.length)return {list:names,exact:false};
+ const strict=names.filter(n=>{const x=norm(n),joined=x.replace(/ /g,'');return words.every(w=>joined.includes(w))});
+ if(strict.length)return {list:strict.sort((a,b)=>norm(b).startsWith(words[0])-norm(a).startsWith(words[0])),exact:true};
+ return {list:names.filter(n=>words.every(w=>w.length>3&&norm(n).split(' ').some(p=>close1(w,p)||close1(w,p.slice(0,w.length))))),exact:false}}
+function supSearch(names){
+ const f=$('supf'),val=$('sup'),box=$('sugg');let first='';
+ const pick=n=>{val.value=n;f.value=n;box.innerHTML='<p class="muted">Вибрано: '+esc(n)+'</p>';f.blur()};
+ const show=()=>{const q=f.value,m=matchSup(names,q);first=m.list[0]||'';
+  // Єдиний точний збіг вибирається одразу.
+  val.value=q.trim().length>1&&m.exact&&m.list.length===1?m.list[0]:'';
+  box.innerHTML=(val.value?'<p class="muted">Вибрано: '+esc(val.value)+'</p>':'')+m.list.slice(0,6).map(n=>'<button type="button" class="full sugg'+(n===val.value?' primary':'')+'" data-n="'+esc(n)+'">'+esc(n)+'</button>').join('')+(m.list.length?'':'<p class="muted">Не знайдено. Додайте нового нижче.</p>')};
+ f.oninput=show;f.onfocus=()=>{if(!val.value)show()};
+ f.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();if(val.value||first)pick(val.value||first)};
+ box.onclick=e=>{const b=e.target.closest('.sugg');if(b){e.preventDefault();pick(b.dataset.n)}}}
 function form(type,src,edit){
  const n=new Date(), isIn=type==='in', split=!!(src&&src.split);
  const cats=isIn?S.inCats:S.outCats;
@@ -227,13 +246,14 @@ function form(type,src,edit){
  +'<div id="one"><label>Сума, грн<input id="amt" inputmode="decimal" autocomplete="off" value="'+(edit?plain(edit.amount):'')+'"></label></div>'
  +(isIn?'<div id="split"><label>Готівка, грн<input id="cash" inputmode="decimal" autocomplete="off" value="'+(edit?plain(edit.cash):'')+'"></label><label>Безготівка, грн<input id="card" inputmode="decimal" autocomplete="off" value="'+(edit?plain(edit.card):'')+'"></label><p id="total"></p></div>':'')
  +'<label>Категорія<select id="cat">'+opts(cats.filter(x=>!S.arch[type].includes(x)||x===(src&&src.cat)),cat)+'</select></label><input id="ncat" type="hidden">'
- +(isIn?'':'<div id="supw"><label>Постачальник<select id="sup"><option value="">Виберіть</option>'+opts(S.suppliers.filter(n=>!info(n).archived||(src&&src.supplier===n)),src?src.supplier:'')+'</select></label><label>Або новий постачальник<input id="nsup"></label><label>Фото накладних (камера або галерея)<input id="ph" type="file" accept="image/*" multiple></label></div>')
+ +(isIn?'':'<div id="supw"><label>Постачальник<input id="supf" autocomplete="off" autocorrect="off" enterkeyhint="search" placeholder="Виберіть: почніть вводити назву" value="'+esc(src?src.supplier:'')+'"></label><input id="sup" type="hidden" value="'+esc(src?src.supplier:'')+'"><div id="sugg"></div><label>Або новий постачальник<input id="nsup"></label><label>Фото накладних (камера або галерея)<input id="ph" type="file" accept="image/*" multiple></label></div>')
  +'<div class="two"><label>Дата<input id="date" type="date" value="'+(edit?edit.date:iso(n))+'"></label><label>Час<input id="time" type="time" value="'+(edit?edit.time:pad(n.getHours())+':'+pad(n.getMinutes()))+'"></label></div>'
  +'<label>Коментар<textarea id="com" rows="2">'+esc(src?src.comment:'')+'</textarea></label><p id="err" class="out" role="alert"></p>'
  +'<button class="full primary" type="submit">Зберегти</button><button class="full" type="button" data-a="close">Скасувати</button></form>');
  const sync=()=>{
   if(isIn){const s=$('mode').value==='split';$('one').hidden=s;$('split').hidden=!s;const t=parse($('cash').value)+parse($('card').value);$('total').textContent='Разом: '+(isNaN(t)?'—':money(t))}
   else $('supw').hidden=($('ncat').value.trim()||$('cat').value)!==BUY};
+ if(!isIn)supSearch(S.suppliers.filter(n=>!info(n).archived||(src&&src.supplier===n)));
  $('f').oninput=sync;$('f').onchange=sync;sync();
  (split?$('cash'):$('amt')).focus();
  $('f').onsubmit=async e=>{e.preventDefault();const btn=e.submitter||$('f').querySelector('[type=submit]');if(btn.disabled)return;
