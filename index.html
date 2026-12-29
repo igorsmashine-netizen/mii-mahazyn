@@ -29,7 +29,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 header{max-width:520px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px 0;position:sticky;top:0;background:var(--bg);z-index:2}
 .hrow{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;gap:8px;padding-bottom:10px}
 .hrow h1{grid-column:2;text-align:center}
-#menu{grid-column:1;grid-row:1;width:46px;height:46px;padding:0}
+#menu{grid-column:1;grid-row:1;width:46px;min-height:46px;align-self:stretch;padding:0}
 #bal{grid-column:2;grid-row:1;margin:0;padding:10px 8px;justify-content:center;text-align:center}
 #bal b{font-size:26px;white-space:nowrap}
 #bal[hidden],#title[hidden]{display:none}
