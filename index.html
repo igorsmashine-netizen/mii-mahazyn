@@ -193,7 +193,7 @@ function render(){
  if(EXT[view]){h=EXT[view]()}
  else if(view==='home'){
   const c=counted(),p=c.filter(inPeriod),i=sum(p,'in'),o=sum(p,'out');
-  h='<div class="two"><button class="out" data-a="list" data-t="out">Витрата ›</button><button class="in" data-a="list" data-t="in">Дохід ›</button></div>'
+  h='<div class="two"><button class="out" data-a="list" data-t="out">Витрати ›</button><button class="in" data-a="list" data-t="in">Дохід ›</button></div>'
   +periodTabs()
   +'<div class="card"><div class="row"><span>Дохід</span><b class="in">'+money(i)+'</b></div><div class="row"><span>Витрати</span><b class="out">'+money(o)+'</b></div><div class="row"><span>Різниця</span><b>'+money(i-o)+'</b></div></div>'
   +'<div class="card"><button class="full" data-a="chart">'+(chart?'Сховати графік':'Показати графік')+'</button>'+(chart?graph(p):'')+'</div><div class="bottom"><button class="full primary" data-a="choose">+ Додати операцію</button></div>';
