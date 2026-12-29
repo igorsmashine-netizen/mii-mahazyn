@@ -265,7 +265,7 @@ const toUrl=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.
 async function fullBackup(){const photos={};for(const id of S.ops.flatMap(o=>o.photos||[])){const b=await getPhoto(id);if(b)photos[id]=await toUrl(b)}return JSON.stringify(Object.assign({},S,{photos}))}
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.id==='menu'){open('<h2>Меню</h2>'+[['home','Головна'],['ops','Операції'],['sups','Постачальники'],['inv','Накладні'],['reports','Звіти'],['set','Налаштування'],['trash','Кошик']].map(([k,n])=>'<button class="full" data-a="go" data-t="'+k+'">'+n+'</button>').join('')+'<button class="full" data-a="close">Закрити</button>');return}
+ if(b.id==='menu'){open('<h2>Меню</h2>'+[['home','Головна'],['ops','Операції'],['cats','Категорії операцій'],['sups','Постачальники'],['inv','Накладні'],['reports','Звіти'],['set','Налаштування'],['trash','Кошик']].map(([k,n])=>'<button class="full" data-a="go" data-t="'+k+'">'+n+'</button>').join('')+'<button class="full" data-a="close">Закрити</button>');return}
  const a=b.dataset.a,t=b.dataset.t,o=S.ops.find(x=>x.id===b.dataset.id);
  if(!a)return;
  if(a==='close')close();
