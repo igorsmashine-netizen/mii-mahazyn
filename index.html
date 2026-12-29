@@ -188,7 +188,7 @@ function render(){
  const warn=stored?'':'<div class="card out">Браузер не зберігає дані. Після закриття записи зникнуть.</div>';
  let h='';
  const all=counted();
- $('bal').hidden=!['home','in','out'].includes(view);$('title').hidden=view==='home';
+ $('bal').hidden=!['home','in','out'].includes(view);$('title').hidden=['home','in','out'].includes(view);
  $('bal').innerHTML='<div><span class="muted">Баланс загалом ›</span><b>'+money(S.start+sum(all,'in')-sum(all,'out'))+'</b></div>';
  if(EXT[view]){h=EXT[view]()}
  else if(view==='home'){
