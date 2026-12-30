@@ -57,6 +57,7 @@ label>input,label>select,label>textarea{margin-top:4px;font-size:16px;color:var(
 #box{max-width:480px;margin:0 auto;background:var(--bg);border-radius:18px;padding:16px}
 #box h2{margin:0 0 12px;font-size:19px}
 .pie{width:min(220px,70%);aspect-ratio:1;border-radius:50%;margin:12px auto}.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+.sep{border:0;border-top:1px solid var(--muted);opacity:.5;margin:8px 4px 14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .thumb{padding:6px;min-width:0}.thumb img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
 .thumb span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -202,7 +203,7 @@ function render(){
   const l=sorted(live().filter(o=>o.type===view&&inPeriod(o)));
   h='<button class="full" data-a="go" data-t="home">‹ На головну</button><div class="two">'+[['out','Витрати'],['in','Дохід']].map(([k,n])=>'<button class="'+(k===view?'sw on '+k:'sw '+k)+'" data-a="list" data-t="'+k+'" aria-pressed="'+(k===view)+'">'+n+'</button>').join('')+'</div>'+periodTabs()
   +'<div class="card row"><span>Разом</span><b class="'+view+'">'+money(l.reduce((s,o)=>s+o.amount,0))+'</b></div>'
-  +(l.map(opBtn).join('')||'<p class="muted">За цей період записів немає.</p>')
+  +(l.map((o,i)=>(i&&o.date!==l[i-1].date?'<hr class="sep">':'')+opBtn(o)).join('')||'<p class="muted">За цей період записів немає.</p>')
   +'<div class="bottom"><button class="full primary" data-a="new" data-t="'+view+'">'+(view==='in'?'+ Новий дохід':'+ Нова витрата')+'</button></div>';
  }else if(view==='ops'){
   const l=sorted(live().filter(o=>filter==='all'||o.type===filter));

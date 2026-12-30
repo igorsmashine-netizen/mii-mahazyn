@@ -37,7 +37,7 @@ const found=()=>{const q=F.q.trim().toLowerCase().replace(/\s/g,' ');
   &&(!q||[o.comment,o.cat,o.supplier,plain(o.amount),money(o.amount)].join(' ').toLowerCase().includes(q))))};
 function opsResult(){const l=found(),i=sum(l,'in'),o=sum(l,'out');let day='';
  return '<div class="card">'+line('Дохід',money(i),'in')+line('Витрати',money(o),'out')+line('Різниця',money(i-o))+'</div>'
- +(l.map(x=>{const h=x.date===day?'':'<h3>'+dayLabel(day=x.date)+'</h3>';return h+opBtn(x)}).join('')||'<p class="muted">Нічого не знайдено.</p>')}
+ +(l.map(x=>{const h=x.date===day?'':(day?'<hr class="sep">':'')+'<h3>'+dayLabel(day=x.date)+'</h3>';return h+opBtn(x)}).join('')||'<p class="muted">Нічого не знайдено.</p>')}
 let filtersOpen=false;
 EXT.ops=()=>'<div class="two"><button class="out" data-a="list" data-t="out">Витрати ›</button><button class="in" data-a="list" data-t="in">Дохід ›</button></div><button class="full primary" data-a="choose">+ Додати операцію</button><input id="fq" class="gap" placeholder="Сума, коментар, постачальник, категорія" aria-label="Пошук" value="'+esc(F.q)+'">'
  +chips('quick',[['today','Сьогодні'],['yesterday','Вчора'],['week','Тиждень'],['month','Місяць'],['all','Увесь час']],['today','yesterday','week','month','all'].find(k=>range(k).join()===[F.from,F.to].join()))
