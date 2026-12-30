@@ -128,7 +128,8 @@ function graph(list){
  return pie([i,o],['var(--in)','var(--out)'],'Діаграма доходу і витрат')
  +[['Дохід',i,'var(--in)'],['Витрати',o,'var(--out)']].map(([n,v,c])=>'<div class="row"><span>'+dot(c)+n+' · '+pct(v,i+o)+'</span><b>'+money(v)+'</b></div>').join('')}
 const catName=o=>esc(o.cat)+(o.supplier?' · '+esc(o.supplier):'');
-const opBtn=o=>'<button class="op" data-a="detail" data-id="'+o.id+'"><span>'+catName(o)+'<span class="muted" style="display:block">'+dmy(o.date)+' · '+o.time+' · '+(o.type==='in'?'дохід':'витрата')+'</span></span><b class="'+o.type+'">'+(o.type==='in'?'+':'−')+money(o.amount)+'</b></button>';
+const dayLabel=d=>{const y=new Date();y.setDate(y.getDate()-1);return (d===today()?'Сьогодні, ':d===iso(y)?'Вчора, ':'')+dmy(d)};
+const opBtn=o=>'<button class="op" data-a="detail" data-id="'+o.id+'"><span>'+catName(o)+'<span class="muted" style="display:block">'+dayLabel(o.date)+' · '+(o.type==='in'?'дохід':'витрата')+'</span></span><b class="'+o.type+'">'+(o.type==='in'?'+':'−')+money(o.amount)+'</b></button>';
 const periodTabs=()=>'<div class="tabs">'+[['day','День'],['week','Тиждень'],['month','Місяць'],['year','Рік'],['all','Весь час']].map(([k,n])=>'<button data-a="period" data-t="'+k+'" aria-pressed="'+(k===period)+'">'+n+'</button>').join('')+'</div>';
 const sorted=a=>a.slice().sort((p,q)=>(q.date+q.time).localeCompare(p.date+p.time));
 
@@ -283,7 +284,7 @@ function form(type,src,edit){
   close()}}
 function detail(o){
  const ph=(o.photos||[]).map(id=>[o,id]);
- open('<h2 class="'+o.type+'">'+(o.type==='in'?'+':'−')+money(o.amount)+'</h2><p>'+catName(o)+'<br>'+dmy(o.date)+' '+o.time+(o.split?'<br>Готівка '+money(o.cash)+', безготівка '+money(o.card):'')+(o.comment?'<br>'+esc(o.comment):'')+'</p>'
+ open('<h2 class="'+o.type+'">'+(o.type==='in'?'+':'−')+money(o.amount)+'</h2><p>'+catName(o)+'<br>'+dayLabel(o.date)+(o.split?'<br>Готівка '+money(o.cash)+', безготівка '+money(o.card):'')+(o.comment?'<br>'+esc(o.comment):'')+'</p>'
  +(o.cat===BUY?(ph.length?thumbs(ph):'')+'<label>Додати фото накладних<input id="addph" data-id="'+o.id+'" type="file" accept="image/*" multiple></label><p id="err" class="out" role="alert"></p>':'')
  +['edit:Редагувати','repeat:Повторити операцію','del:Видалити','close:Закрити'].map(s=>{const[a,n]=s.split(':');return'<button class="full" data-a="'+a+'" data-id="'+o.id+'">'+n+'</button>'}).join(''));hydrate()}
 function backup(){return JSON.stringify(S)}

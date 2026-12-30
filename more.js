@@ -37,7 +37,7 @@ const found=()=>{const q=F.q.trim().toLowerCase().replace(/\s/g,' ');
   &&(!q||[o.comment,o.cat,o.supplier,plain(o.amount),money(o.amount)].join(' ').toLowerCase().includes(q))))};
 function opsResult(){const l=found(),i=sum(l,'in'),o=sum(l,'out');let day='';
  return '<div class="card">'+line('Дохід',money(i),'in')+line('Витрати',money(o),'out')+line('Різниця',money(i-o))+'</div>'
- +(l.map(x=>{const h=x.date===day?'':'<h3>'+dmy(day=x.date)+'</h3>';return h+opBtn(x)}).join('')||'<p class="muted">Нічого не знайдено.</p>')}
+ +(l.map(x=>{const h=x.date===day?'':'<h3>'+dayLabel(day=x.date)+'</h3>';return h+opBtn(x)}).join('')||'<p class="muted">Нічого не знайдено.</p>')}
 let filtersOpen=false;
 EXT.ops=()=>'<div class="two"><button class="out" data-a="list" data-t="out">Витрати ›</button><button class="in" data-a="list" data-t="in">Дохід ›</button></div><button class="full primary" data-a="choose">+ Додати операцію</button><input id="fq" class="gap" placeholder="Сума, коментар, постачальник, категорія" aria-label="Пошук" value="'+esc(F.q)+'">'
  +chips('quick',[['today','Сьогодні'],['yesterday','Вчора'],['week','Тиждень'],['month','Місяць'],['all','Увесь час']],['today','yesterday','week','month','all'].find(k=>range(k).join()===[F.from,F.to].join()))
@@ -123,14 +123,14 @@ function sheets(f){const u=v=>v/100;
  ['Готівка і безготівка',[['Вид','Сума'],['Готівка',u(f.cash)],['Безготівка',u(f.card)],['Нерозподілені',u(f.rest)],['Разом',u(f.in)]]],
  ['Витрати за категоріями',[['Категорія','Сума'],...f.cats.map(([c,v])=>[c,u(v)]),['Разом',u(f.out)]]],
  ['Закупівлі',[['Постачальник','Сума'],...f.sups.map(([n,v])=>[n,u(v)]),['Разом',u(f.sups.reduce((s,x)=>s+x[1],0))]]],
- ['Усі операції',[['Дата','Час','Тип','Категорія','Сума','Постачальник','Коментар'],...f.ops.map(o=>[dmy(o.date),o.time,o.type==='in'?'Дохід':'Витрата',o.cat,u(o.amount),o.supplier,o.comment])]]]}
+ ['Усі операції',[['Дата','Тип','Категорія','Сума','Постачальник','Коментар'],...f.ops.map(o=>[dmy(o.date),o.type==='in'?'Дохід':'Витрата',o.cat,u(o.amount),o.supplier,o.comment])]]]}
 const fileName=ext=>'Мій магазин_Звіт_'+(R.from?dmy(R.from):'початок')+'-'+(R.to?dmy(R.to):dmy(today()))+'.'+ext;
 async function xlsx(){await lib(XL);const wb=XLSX.utils.book_new();
  for(const[n,rows]of sheets(figures(inRange()))){const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map((_,i)=>({wch:Math.min(50,Math.max(...rows.map(r=>String(r[i]??'').length))+2)}));XLSX.utils.book_append_sheet(wb,ws,n)}
  return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 async function pdf(){await lib(PM);await lib(PF);
  const content=[{text:'Мій магазин. Звіт за '+rangeName(R.from,R.to),style:'h'}];
- for(const[n,rows]of sheets(figures(inRange()))){content.push({text:n,style:'s'},{table:{headerRows:rows.length>1?1:0,widths:rows[0].length===7?[52,28,40,'*',50,'*','*']:['*','auto'],body:rows.map(r=>r.map(c=>({text:typeof c==='number'?money(Math.round(c*100)):String(c??'')})))},fontSize:rows[0].length===7?8:10,layout:'lightHorizontalLines'})}
+ for(const[n,rows]of sheets(figures(inRange()))){content.push({text:n,style:'s'},{table:{headerRows:rows.length>1?1:0,widths:rows[0].length===6?[52,40,'*',50,'*','*']:['*','auto'],body:rows.map(r=>r.map(c=>({text:typeof c==='number'?money(Math.round(c*100)):String(c??'')})))},fontSize:rows[0].length===6?8:10,layout:'lightHorizontalLines'})}
  return new Promise((ok,no)=>{try{pdfMake.createPdf({content,styles:{h:{fontSize:15,bold:true},s:{fontSize:12,bold:true,margin:[0,12,0,4]}}}).getBlob(ok)}catch(e){no(e)}})}
 
 /* ---------- Резервна копія ---------- */
